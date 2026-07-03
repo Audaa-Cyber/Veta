@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Veta"
+version = "1.0.0"
+id = "artifacts/veta"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22703
+
+[services.development]
+run = "pnpm --filter @workspace/veta run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/veta", "run", "build" ]
+publicDir = "artifacts/veta/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22703"
+BASE_PATH = "/"

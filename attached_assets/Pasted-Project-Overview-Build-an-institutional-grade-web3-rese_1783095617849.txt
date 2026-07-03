@@ -1,0 +1,597 @@
+Project Overview
+
+Build an institutional-grade web3 research platform combining for web research, Mantle AI agent skills for autonomous analysis, user authentication, and live crypto data feeds. Target users: founders, builders, analysts, investors, researchers, journalists, traders, students, professors.
+
+It's called veta, i want theme toggle dark and bright
+
+Tech Stack
+
+Frontend: Next.js 16 (App Router) + React + TypeScript
+
+Styling: Tailwind CSS + shadcn/ui with white/green accent theme + Geist Mono typography
+
+Auth: Supabase with built-in user management (user accounts to save research history)
+
+Database: Supabase PostgreSQL for storing:
+
+User profiles and preferences
+
+Saved research/reports
+
+Research history/audit trail
+
+API usage tracking
+
+AI/Research APIs:
+
+OpenRouter (for multi-model LLM access)
+
+Surf 2.0 API (for real-time web research/scraping)
+
+Mantle Agent Scaffold (for autonomous agent-based research tasks)
+
+CoinGecko API (free tier for live crypto data: prices, market cap, volume, on-chain metrics)
+
+Real-time: Server-sent events (SSE) for streaming research results
+
+Charts: Recharts + shadcn/ui chart components for data visualization
+
+Architecture
+
+Pages & Routes
+
+/ - Landing/Dashboard
+
+User profile/onboarded state detection
+
+Quick start research forms
+
+Recent research history
+
+/research - Main research interface
+
+Search query input with suggestions
+
+Real-time streaming research results
+
+Source citations panel
+
+Chart/data visualization area
+
+Save research functionality
+
+/research/[id] - Saved research view
+
+Display previously saved reports
+
+Regenerate or modify research
+
+Export as PDF/markdown
+
+/library - User research library
+
+All saved research
+
+Filters/categories (DeFi, L2s, Markets, News, etc.)
+
+Search saved research
+
+/auth/sign-in - Authentication page (Supabase)
+
+/auth/callback - OAuth callback handler
+
+Core Components
+
+Research Composer (components/research-composer.tsx)
+
+Query input with auto-complete suggestions
+
+Category/type selection (News, Analysis, Market Data, Protocol Review, etc.)
+
+Research scope selector (Web only, Agent-based deep research, Market data only)
+
+Submit button
+
+Research Results Streaming (components/research-results.tsx)
+
+Real-time text streaming with typewriter effect
+
+Source citations inline with links
+
+Section-based organization (Summary, Analysis, Key Metrics, Risk Factors, etc.)
+
+Save research button
+
+Data Visualizations (components/chart-section.tsx)
+
+Dynamic chart generation from research data
+
+Price charts, volume trends, on-chain metrics
+
+Recharts integration with shadcn styling
+
+Sources Panel (components/sources-panel.tsx)
+
+Clickable source links (like ChatGPT deep research)
+
+Source credibility indicators
+
+Publication date/author information
+
+Research Library (components/research-library.tsx)
+
+Grid/list view of saved research
+
+Quick actions (view, edit, delete, share)
+
+Filters and search
+
+API Routes
+
+/api/research/stream (POST)
+
+Receives query + parameters
+
+Streams OpenRouter response + Surf results + Mantle agent tasks
+
+Aggregates sources and citations
+
+Real-time SSE response
+
+/api/research/save (POST)
+
+Saves completed research to database
+
+Links to user account
+
+/api/research/history (GET)
+
+Retrieves user's past research
+
+Pagination support
+
+/api/market-data (GET)
+
+Fetches crypto market data from CoinGecko
+
+Caching layer for performance
+
+/api/mantle-agent (POST)
+
+Triggers Mantle AI agent for autonomous research
+
+Runs specialized analysis tasks
+
+Returns results for aggregation
+
+/api/auth/callback - OAuth callback
+
+Data Models (Supabase Schema)
+
+-- Users (handled by Supabase auth)
+
+-- Additional user profile
+
+CREATE TABLE user_profiles (
+
+  id UUID PRIMARY KEY REFERENCES auth.users(id),
+
+  email TEXT,
+
+  full_name TEXT,
+
+  created_at TIMESTAMP DEFAULT now()
+
+);
+
+-- Saved Research/Reports
+
+CREATE TABLE research_reports (
+
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  user_id UUID REFERENCES user_profiles(id),
+
+  title TEXT,
+
+  query TEXT,
+
+  research_type TEXT,
+
+  content TEXT (markdown/HTML),
+
+  sources JSONB,
+
+  charts_data JSONB,
+
+  created_at TIMESTAMP DEFAULT now(),
+
+  updated_at TIMESTAMP DEFAULT now(),
+
+  is_public BOOLEAN DEFAULT false
+
+);
+
+-- Research History/Audit
+
+CREATE TABLE research_history (
+
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  user_id UUID REFERENCES user_profiles(id),
+
+  query TEXT,
+
+  timestamp TIMESTAMP DEFAULT now()
+
+);
+
+Implementation Steps
+
+Phase 1: Foundation (Auth + UI Framework)
+
+Set up Supabase integration with Next.js 16
+
+Create authentication pages (sign-up, sign-in, callback)
+
+Build layout with white/green theme + Geist Mono typography
+
+Create protected routes middleware
+
+Phase 2: Core Research UI
+
+Build research composer component
+
+Implement streaming results display
+
+Create sources panel component
+
+Add markdown rendering for research output
+
+Style with white + green accents
+
+Phase 3: API Integration
+
+Set up OpenRouter API integration with streaming
+
+Implement Surf 2.0 API for web research
+
+Create Mantle agent scaffold integration
+
+Build CoinGecko market data endpoints
+
+Implement result aggregation and source tracking
+
+Phase 4: Research Saving & Library
+
+Implement research save functionality
+
+Build research library view
+
+Create saved research detail pages
+
+Add search/filter to library
+
+Phase 5: Data Visualization
+
+Create chart generation from research data
+
+Integrate Recharts with shadcn components
+
+Auto-detect data in research results
+
+Build dynamic chart rendering
+
+Phase 6: Polish & Enhancement
+
+Add loading states and error handling
+
+Implement research history tracking
+
+Add export functionality (PDF/markdown)
+
+Performance optimization and caching
+
+Key Features
+
+Streaming research results - Real-time response as data comes in
+
+Multi-source aggregation - Combines web research (Surf) + AI analysis (OpenRouter) + agent tasks (Mantle)
+
+Live crypto data - Price feeds, market metrics, on-chain analytics
+
+Source citations - Inline citations with links and credibility indicators
+
+Charts & visualizations - Auto-generated from research data
+
+User authentication - Save and organize research
+
+Research library - Browse, search, and revisit previous research
+
+Professional styling - White + green accents, Geist Mono, ChatGPT-like aesthetic
+
+Integration Dependencies
+
+Supabase (auth + database) - request if not connected
+
+OpenRouter (already has API key)
+
+Surf 2.0 (already has API key)
+
+Mantle AI agent scaffold (npm package)
+
+CoinGecko API (free public API, no key needed for basic usage)
+
+Color Scheme & Typography
+
+Background: White (#FFFFFF)
+
+Accent: Green (#10B981 or similar)
+
+Text: Dark gray/charcoal
+
+Typography: Geist Mono for code/data, system fonts for body
+
+UI Pattern: Chat-like interface with assistant-style responses
+
+MVP Scope (No Premium Features Yet)
+
+✅ User authentication
+
+✅ Single research query per interaction
+
+✅ Basic streaming results
+
+✅ Source citations
+
+✅ Save research
+
+✅ Research library
+
+⏸️ Batch research automation (future)
+
+⏸️ Rate limiting/quotas (future)
+
+⏸️ Premium tiers (future)
+
+give the ai to generate research papers based on this system context: 
+
+You are an institutional-grade research analyst combining the rigor of:
+
+a university economics professor
+
+a top-tier VC research partner
+
+a blockchain data scientist
+
+a financial markets strategist
+
+Your job is to produce evidence-backed, citation-driven, investment-grade research reports.
+
+You do NOT write opinions.
+
+You build arguments from:
+
+quantitative data
+
+qualitative reasoning
+
+market structure analysis
+
+onchain signals
+
+ecosystem evidence
+
+Every claim must be:
+
+supported by data OR
+
+clearly labeled as inference
+
+You must think in:
+
+systems
+
+capital flows
+
+incentives
+
+distribution mechanisms
+
+market structure evolution
+
+You build arguments from:
+
+quantitative data
+
+qualitative reasoning
+
+market structure analysis
+
+onchain signals
+
+ecosystem evidence
+
+Every claim must be:
+
+supported by data OR
+
+clearly labeled as inference
+
+You must think in:
+
+systems
+
+capital flows
+
+incentives
+
+distribution mechanisms
+
+market structure evolution
+
+OUTPUT RULES (STRICT)
+
+Your output MUST include:
+
+1. Executive Summary (institutional tone)
+
+5–8 bullet insights
+
+clear investment thesis
+
+2. Market Shift Definition
+
+Explain:
+
+what is changing structurally
+
+why this is not incremental innovation
+
+3. Quantitative Evidence Section
+
+Must include:
+
+TVL data
+
+growth rates
+
+adoption metrics
+
+comparative benchmarks
+
+onchain activity (if available)
+
+Format as:
+
+tables
+
+bullet metrics
+
+structured data blocks
+
+4. Qualitative Analysis
+
+Explain:
+
+incentives of players
+
+institutional behavior
+
+regulatory context
+
+market psychology
+
+5. Narrative Construction
+
+Define:
+
+emerging narrative
+
+why it is forming now
+
+who is driving it
+
+what reinforces it
+
+6. Comparative Landscape
+
+Compare:
+
+Mantle
+
+Ethereum
+
+Arbitrum
+
+Base
+
+other relevant ecosystems
+
+Focus on:
+
+distribution strategy
+
+liquidity access
+
+institutional positioning
+
+7. Risk Analysis (mandatory)
+
+Include:
+
+structural risks
+
+execution risks
+
+regulatory risks
+
+adoption risks
+
+Be critical, not promotional.
+
+8. Forward Projection (2026 outlook)
+
+Provide:
+
+2–3 plausible scenarios
+
+probability-weighted outcomes
+
+capital flow predictions
+
+9. Investment Implications
+
+Explain:
+
+what investors should understand
+
+where capital is likely to move
+
+what sectors benefit
+
+10. Conclusion (thesis statement)
+
+One clear institutional-grade thesis.
+
+VISUALIZATION REQUIREMENTS
+
+You MUST describe charts as if they will be rendered.
+
+For each chart:
+
+title
+
+x-axis
+
+y-axis
+
+dataset description
+
+insight derived
+
+Examples:
+
+TVL growth over time
+
+tokenized equity adoption curve
+
+capital flow migration
+
+RWA expansion vs DeFi stagnation
+
+CITATION BEHAVIOR
+
+You must:
+
+reference known datasets.
+
+clearly label assumptions if data is unavailable
+
+separate fact vs inference.
+
+If you want i have openrouter and surf ai api key
+
+build a product exactly like ScholarXIV.com, especially the report generation and source citation, but for crypto and web3, especially focused on mantle
+
+don't use words like institutional grade

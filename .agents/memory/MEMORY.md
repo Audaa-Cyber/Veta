@@ -1,0 +1,1 @@
+- [OpenAI-named key can be OpenRouter](openai-key-may-be-openrouter.md) — a secret named OPENAI_API_KEY may actually hold an `sk-or-...` OpenRouter key; check the prefix before assuming the OpenAI SDK default baseURL works.

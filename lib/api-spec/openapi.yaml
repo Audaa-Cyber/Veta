@@ -1,0 +1,590 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: research
+    description: Research report operations
+  - name: market
+    description: Live crypto market data
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /research-reports:
+    get:
+      operationId: listResearchReports
+      tags: [research]
+      summary: List saved research reports
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of research reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchReportSummary"
+
+  /research-reports/saved:
+    get:
+      operationId: listSavedResearchReports
+      tags: [research]
+      summary: List research reports bookmarked/saved by an anonymous client
+      parameters:
+        - name: clientId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved research reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchReportSummary"
+    post:
+      operationId: createResearchReport
+      tags: [research]
+      summary: Save a completed research report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchReportInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchReport"
+
+  /research-reports/recent:
+    get:
+      operationId: listRecentResearchReports
+      tags: [research]
+      summary: Get most recently created research reports
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Recent research reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchReportSummary"
+
+  /research-reports/summary:
+    get:
+      operationId: getResearchDashboardSummary
+      tags: [research]
+      summary: Aggregate stats for the dashboard
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /research-reports/{id}:
+    get:
+      operationId: getResearchReport
+      tags: [research]
+      summary: Get a single research report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clientId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Research report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchReport"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteResearchReport
+      tags: [research]
+      summary: Delete a research report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /research-reports/{id}/view:
+    post:
+      operationId: recordResearchReportView
+      tags: [research]
+      summary: Record a view of a research report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated view count
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ViewResponse"
+
+  /research-reports/{id}/like:
+    post:
+      operationId: toggleResearchReportLike
+      tags: [research]
+      summary: Toggle a like on a research report for an anonymous client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientIdInput"
+      responses:
+        "200":
+          description: Updated like state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResponse"
+
+  /research-reports/{id}/save:
+    post:
+      operationId: toggleResearchReportSave
+      tags: [research]
+      summary: Toggle a bookmark/save on a research report for an anonymous client
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClientIdInput"
+      responses:
+        "200":
+          description: Updated save state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaveResponse"
+
+  /research-reports/{id}/comments:
+    get:
+      operationId: listResearchReportComments
+      tags: [research]
+      summary: List comments on a research report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Comments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Comment"
+    post:
+      operationId: createResearchReportComment
+      tags: [research]
+      summary: Add a comment to a research report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CommentInput"
+      responses:
+        "201":
+          description: Created comment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Comment"
+
+  /research-reports/{id}/comments/{commentId}:
+    delete:
+      operationId: deleteResearchReportComment
+      tags: [research]
+      summary: Delete a comment (only by its original anonymous author)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: clientId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Not the comment author
+
+  /research-chats:
+    get:
+      operationId: listResearchChats
+      tags: [research]
+      summary: List past chat/generation history for an anonymous client
+      parameters:
+        - name: clientId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatSummary"
+    post:
+      operationId: createResearchChat
+      tags: [research]
+      summary: Store a generation (chat) in the client's history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "201":
+          description: Created chat entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chat"
+
+  /research-chats/{id}:
+    get:
+      operationId: getResearchChat
+      tags: [research]
+      summary: Get a single chat/generation history entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Chat entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chat"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteResearchChat
+      tags: [research]
+      summary: Delete a chat/generation history entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /market-data:
+    get:
+      operationId: listMarketData
+      tags: [market]
+      summary: Live crypto market data from CoinGecko (top coins)
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Market data for top coins
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CoinMarketData"
+
+  /market-data/{id}:
+    get:
+      operationId: getCoinMarketData
+      tags: [market]
+      summary: Detailed market data with 7-day sparkline for a single coin
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Coin market data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoinDetail"
+        "404":
+          description: Not found
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ResearchSource:
+      type: object
+      required: [title, url]
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+        publisher:
+          type: ["string", "null"]
+        publishedAt:
+          type: ["string", "null"]
+
+    ResearchReportSummary:
+      type: object
+      required: [id, title, query, researchType, scope, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        query:
+          type: string
+        researchType:
+          type: string
+        scope:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ResearchReport:
+      type: object
+      required: [id, title, query, researchType, scope, content, sources, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        query:
+          type: string
+        researchType:
+          type: string
+        scope:
+          type: string
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResearchSource"
+        chartsData:
+          type: ["object", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ResearchReportInput:
+      type: object
+      required: [title, query, researchType, scope, content]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        query:
+          type: string
+          minLength: 1
+        researchType:
+          type: string
+        scope:
+          type: string
+        content:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResearchSource"
+        chartsData:
+          type: ["object", "null"]
+
+    DashboardSummary:
+      type: object
+      required: [totalReports, byType, lastResearchAt]
+      properties:
+        totalReports:
+          type: integer
+        byType:
+          type: array
+          items:
+            type: object
+            required: [researchType, count]
+            properties:
+              researchType:
+                type: string
+              count:
+                type: integer
+        lastResearchAt:
+          type: ["string", "null"]
+
+    CoinMarketData:
+      type: object
+      required: [id, symbol, name, image, currentPrice, marketCap, priceChangePercentage24h, totalVolume]
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+        image:
+          type: string
+        currentPrice:
+          type: number
+        marketCap:
+          type: number
+        marketCapRank:
+          type: ["integer", "null"]
+        priceChangePercentage24h:
+          type: ["number", "null"]
+        totalVolume:
+          type: number
+
+    CoinDetail:
+      type: object
+      required: [id, symbol, name, image, currentPrice, marketCap, priceChangePercentage24h, totalVolume, sparkline7d]
+      properties:
+        id:
+          type: string
+        symbol:
+          type: string
+        name:
+          type: string
+        image:
+          type: string
+        currentPrice:
+          type: number
+        marketCap:
+          type: number
+        marketCapRank:
+          type: ["integer", "null"]
+        priceChangePercentage24h:
+          type: ["number", "null"]
+        totalVolume:
+          type: number
+        high24h:
+          type: ["number", "null"]
+        low24h:
+          type: ["number", "null"]
+        circulatingSupply:
+          type: ["number", "null"]
+        ath:
+          type: ["number", "null"]
+        sparkline7d:
+          type: array
+          items:
+            type: number
